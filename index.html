@@ -1,0 +1,1015 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Dr. Kim's Clinic 🏥</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Jua&family=Noto+Sans+KR:wght@400;700&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0;}
+body{font-family:'Noto Sans KR','Jua',sans-serif;background:#e8f4fd;min-height:100vh;overflow-x:hidden;}
+
+/* 제목·강조에 Jua 폰트 */
+h1,h2,h3,.intro-title,.hud-title,.diff-badge,.cut-title,.end-title,
+.doc-qt,.ss-text,.phr-en,.cen,.wi-en,.ws-word-item .wi-en,
+.s4-scenario,.qbtn,.hchip,.btn,.spill{font-family:'Jua','Noto Sans KR',sans-serif;}
+
+/* 한글 보조 텍스트는 Noto Sans KR로 부드럽게 */
+.ckr,.phr-kr,.cpron,.wi-kr,.ws-word-item .wi-kr,
+.cut-msg,.char-name,.hud-score,.prog-lbl,
+.s4-scenario,.dl-bub,.feedback,.ws-first-help{font-family:'Noto Sans KR',sans-serif;}
+.sky{position:fixed;top:0;left:0;width:100%;height:100%;background:linear-gradient(180deg,#b3e5fc 0%,#e1f5fe 60%,#e8f5e9 100%);z-index:0;pointer-events:none;}
+.cloud{position:fixed;background:white;border-radius:50px;opacity:.7;animation:floatCloud linear infinite;}
+.wrap{position:relative;z-index:1;max-width:760px;margin:0 auto;padding:12px 12px 40px;}
+
+/* HUD */
+.hud{display:flex;align-items:center;justify-content:space-between;background:rgba(255,255,255,.9);border-radius:16px;padding:10px 16px;margin-bottom:12px;box-shadow:0 2px 12px rgba(0,0,0,.08);flex-wrap:wrap;gap:8px;}
+.hud-title{font-size:1.1rem;color:#1565c0;font-weight:bold;}
+.hud-score{font-size:1rem;color:#e65100;}
+.hud-hearts{display:flex;gap:3px;font-size:1.2rem;}
+.heart{transition:transform .2s;}
+.heart.lost{filter:grayscale(1);opacity:.35;}
+
+/* Stage bar */
+.stagebar{display:flex;gap:5px;margin-bottom:12px;flex-wrap:wrap;}
+.spill{flex:1;min-width:90px;padding:7px 6px;border-radius:10px;border:2px solid #90caf9;background:white;text-align:center;font-size:.75rem;color:#1565c0;cursor:pointer;transition:all .2s;line-height:1.3;}
+.spill.active{background:#1565c0;color:white;border-color:#0d47a1;}
+.spill.done{background:#e3f2fd;border-color:#42a5f5;}
+.spill .diff{font-size:.62rem;display:block;opacity:.7;margin-top:2px;}
+
+/* Card */
+.card{background:rgba(255,255,255,.96);border-radius:20px;padding:20px 20px 24px;box-shadow:0 4px 24px rgba(0,0,0,.1);animation:fadeUp .3s ease;}
+.screen{display:none;}
+.screen.active{display:block;}
+
+/* diff badge */
+.diff-badge{display:inline-flex;align-items:center;gap:4px;background:#e3f2fd;border:1.5px solid #90caf9;border-radius:20px;padding:3px 12px;font-size:.75rem;color:#1565c0;margin-bottom:10px;}
+
+/* Intro */
+#scene-intro{text-align:center;}
+.clinic-icon{font-size:5rem;display:inline-block;animation:bounce 1.2s ease infinite alternate;margin:8px 0;}
+.intro-title{font-size:1.9rem;color:#1565c0;text-shadow:2px 2px 0 #90caf9;margin-bottom:6px;}
+.intro-sub{color:#546e7a;font-size:.95rem;margin-bottom:20px;}
+.patients-row{display:flex;justify-content:center;gap:10px;flex-wrap:wrap;margin:14px 0 22px;}
+.pi-card{background:white;border:2px solid #90caf9;border-radius:14px;padding:12px 10px;text-align:center;animation:wobble 2s ease infinite;}
+.pi-card:nth-child(2){animation-delay:.3s;}
+.pi-card:nth-child(3){animation-delay:.6s;}
+.pi-card:nth-child(4){animation-delay:.9s;}
+.pi-icon{font-size:2rem;}
+.pi-word{font-size:.88rem;color:#1565c0;font-weight:bold;margin-top:3px;}
+
+/* Cutscene */
+#scene-cut{text-align:center;}
+.cut-room{background:linear-gradient(180deg,#e3f2fd,#bbdefb);border-radius:18px;padding:20px;margin-bottom:16px;}
+.cut-chars{display:flex;justify-content:space-around;align-items:flex-end;gap:12px;}
+.char-wrap{text-align:center;}
+.char-body{font-size:3.5rem;display:inline-block;}
+.char-body.el{animation:enterL .5s ease;}
+.char-body.er{animation:enterR .5s ease;}
+.char-name{font-size:.72rem;color:#546e7a;margin-top:3px;}
+.cut-bub{background:white;border:2px solid #90caf9;border-radius:14px 14px 14px 4px;padding:10px 14px;max-width:320px;margin:0 auto 8px;font-size:.98rem;color:#1565c0;animation:popIn .3s ease;}
+.cut-bub.r{border-radius:14px 14px 4px 14px;border-color:#a5d6a7;color:#2e7d32;}
+.cut-title{font-size:1.4rem;color:#1565c0;margin-bottom:6px;}
+.cut-stars{font-size:1.2rem;margin-bottom:12px;}
+.cut-msg{color:#546e7a;font-size:.9rem;margin-bottom:14px;}
+
+/* Stage 0 vocab */
+.s1-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:9px;margin-top:12px;}
+.s1-card{border:2.5px solid #90caf9;border-radius:14px;background:#f0f9ff;padding:12px 8px;text-align:center;cursor:pointer;transition:all .15s;user-select:none;}
+.s1-card:hover{transform:translateY(-3px);box-shadow:0 5px 14px rgba(0,0,0,.1);}
+.s1-card.speaking{border-color:#42a5f5;background:#e3f2fd;transform:scale(1.06);}
+.ci{font-size:2.4rem;margin-bottom:5px;}
+.cen{font-size:1.1rem;color:#1565c0;font-weight:bold;}
+.ckr{font-size:.72rem;color:#78909c;margin-top:2px;}
+.cpron{font-size:.68rem;color:#9e9e9e;margin-top:1px;font-style:italic;}
+
+.phr-row{display:flex;align-items:center;gap:9px;padding:9px 11px;border-radius:11px;background:#f0f9ff;margin-bottom:5px;border:1.5px solid #b3e5fc;cursor:pointer;transition:background .2s;}
+.phr-row:hover{background:#e1f5fe;}
+.phr-icon{font-size:1.3rem;}
+.phr-en{font-size:1.1rem;color:#1565c0;font-weight:bold;}
+.phr-kr{font-size:.72rem;color:#78909c;}
+.listen-btn{margin-left:auto;background:none;border:1.5px solid #90caf9;border-radius:20px;padding:3px 10px;font-size:.72rem;color:#1565c0;font-family:inherit;cursor:pointer;flex-shrink:0;}
+.listen-btn:hover{background:#e1f5fe;}
+
+/* Stage 1 match */
+.match-wrap{display:flex;gap:12px;margin-top:12px;flex-wrap:wrap;}
+.match-col{flex:1;min-width:120px;display:flex;flex-direction:column;gap:7px;}
+.mitem{padding:10px 8px;border-radius:11px;border:2.5px solid #90caf9;background:#f0f9ff;cursor:pointer;transition:all .15s;text-align:center;font-size:1.05rem;min-height:52px;display:flex;align-items:center;justify-content:center;gap:5px;}
+.mitem:hover:not(.matched):not(.wflash){background:#e1f5fe;transform:scale(1.03);}
+.mitem.sel{background:#1565c0;color:white;border-color:#0d47a1;}
+.mitem.matched{background:#c8e6c9;border-color:#4caf50;color:#1b5e20;cursor:default;}
+.mitem.wflash{background:#ffcdd2;border-color:#f44336;animation:shake .3s ease;}
+
+/* Stage 2 doctor */
+.scene-strip{display:flex;align-items:center;gap:11px;background:linear-gradient(135deg,#e3f2fd,#e8f5e9);border-radius:14px;padding:12px 16px;margin-bottom:14px;border:2px solid #b3e5fc;}
+.ss-pat{font-size:2.8rem;}
+.ss-bub{background:white;border:1.5px solid #90caf9;border-radius:4px 14px 14px 14px;padding:8px 12px;}
+.ss-q{font-size:.72rem;color:#546e7a;}
+.ss-text{font-size:1.15rem;color:#1565c0;font-weight:bold;}
+.doc-scene{display:flex;align-items:flex-start;gap:11px;margin-bottom:14px;}
+.doc-av{font-size:2.8rem;flex-shrink:0;}
+.doc-bub{background:#e8f5e9;border:2px solid #a5d6a7;border-radius:14px 14px 14px 4px;padding:10px 14px;}
+.doc-qlbl{font-size:.72rem;color:#388e3c;margin-bottom:2px;}
+.doc-qt{font-size:1.25rem;color:#1b5e20;font-weight:bold;}
+.choices3{display:grid;grid-template-columns:1fr 1fr;gap:9px;}
+.qbtn{padding:13px 9px;border-radius:11px;border:2.5px solid #90caf9;background:#f0f9ff;font-family:inherit;font-size:1.05rem;color:#1565c0;cursor:pointer;transition:all .15s;line-height:1.4;}
+.qbtn:hover:not(:disabled){background:#e1f5fe;transform:scale(1.02);}
+.qbtn.correct{background:#c8e6c9;border-color:#4caf50;color:#1b5e20;}
+.qbtn.wrong{background:#ffcdd2;border-color:#f44336;color:#b71c1c;}
+.qbtn:disabled{cursor:default;}
+
+/* Stage 3 fill-in */
+.s4-scene{background:linear-gradient(135deg,#fff9c4,#fff3e0);border:2px solid #ffcc80;border-radius:14px;padding:14px 16px;margin-bottom:14px;}
+.s4-scenario{font-size:.82rem;color:#e65100;margin-bottom:7px;}
+.s4-dialogue{display:flex;flex-direction:column;gap:8px;}
+.dl-line{display:flex;align-items:flex-start;gap:8px;}
+.dl-bub{background:white;border:1.5px solid #ffcc80;border-radius:11px;padding:8px 12px;font-size:1.08rem;color:#4a148c;}
+.blank-span{display:inline-block;min-width:88px;border-bottom:2.5px solid #7b1fa2;background:rgba(123,31,162,.07);border-radius:4px;padding:1px 7px;color:#4a148c;font-weight:bold;transition:all .3s;}
+.blank-span.correct-bl{background:#c8e6c9!important;border-color:#4caf50!important;color:#1b5e20!important;}
+.blank-span.wrong-bl{background:#ffcdd2!important;border-color:#f44336!important;color:#b71c1c!important;}
+.hint-chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px;}
+.hchip{padding:8px 16px;border-radius:20px;background:#fff9c4;border:1.5px solid #f9a825;font-size:1rem;color:#e65100;cursor:pointer;transition:all .15s;font-family:inherit;}
+.hchip:hover:not(.used){background:#ffe082;transform:scale(1.06);}
+.hchip.used{opacity:.35;cursor:default;transform:none;}
+
+/* ══ STAGE 4: WORD SEARCH ══ */
+#stage-4 .word-search-wrap{display:flex;gap:16px;flex-wrap:wrap;margin-top:12px;}
+.ws-grid-wrap{overflow-x:auto;flex-shrink:0;}
+.ws-grid{display:inline-grid;gap:2px;background:#90caf9;border-radius:10px;padding:6px;border:3px solid #1565c0;user-select:none;}
+.ws-cell{
+  width:38px;height:38px;display:flex;align-items:center;justify-content:center;
+  font-size:1.05rem;font-weight:bold;background:#f0f9ff;border-radius:6px;
+  cursor:pointer;transition:all .1s;color:#1565c0;
+  font-family:'Courier New',monospace;
+}
+.ws-cell:hover{background:#bbdefb;}
+.ws-cell.selecting{background:#fff9c4;color:#e65100;border:2px solid #f9a825;}
+.ws-cell.found{background:#c8e6c9!important;color:#1b5e20!important;cursor:default;border:none;}
+.ws-cell.wrong-sel{background:#ffcdd2;animation:shake .3s ease;}
+
+.ws-wordlist{flex:1;min-width:160px;}
+.ws-wordlist h3{font-size:.9rem;color:#1565c0;margin-bottom:8px;}
+.ws-word-item{
+  display:flex;align-items:center;gap:7px;padding:8px 10px;
+  border-radius:10px;background:#f0f9ff;border:1.5px solid #b3e5fc;
+  margin-bottom:5px;font-size:1rem;color:#1565c0;font-weight:bold;
+  transition:all .3s;
+}
+.ws-word-item.found{background:#c8e6c9;border-color:#4caf50;color:#1b5e20;text-decoration:line-through;opacity:.75;}
+.ws-word-item .wi-icon{font-size:1.3rem;}
+.ws-word-item .wi-en{font-weight:bold;}
+.ws-word-item .wi-kr{font-size:.72rem;color:#78909c;font-weight:normal;}
+
+.ws-status{text-align:center;margin-top:10px;font-size:.9rem;color:#1565c0;}
+.ws-first-help{font-size:.8rem;color:#888;background:#f5f5f5;border-radius:10px;padding:7px 12px;text-align:center;margin-bottom:8px;}
+
+/* Shared */
+.prog-row{display:flex;align-items:center;gap:9px;margin-bottom:12px;}
+.prog-track{flex:1;height:11px;background:#e3f2fd;border-radius:10px;overflow:hidden;border:1.5px solid #90caf9;}
+.prog-fill{height:100%;background:linear-gradient(90deg,#42a5f5,#1565c0);border-radius:10px;transition:width .4s ease;}
+.prog-lbl{font-size:.78rem;color:#1565c0;white-space:nowrap;}
+
+.feedback{padding:11px 14px;border-radius:11px;font-size:.95rem;margin-top:11px;text-align:center;display:none;}
+.feedback.show{display:block;animation:popIn .3s ease;}
+.feedback.ok{background:#c8e6c9;color:#1b5e20;border:2px solid #4caf50;}
+.feedback.bad{background:#ffcdd2;color:#b71c1c;border:2px solid #f44336;}
+
+.btn{display:inline-block;padding:11px 26px;border-radius:28px;background:linear-gradient(135deg,#42a5f5,#1565c0);color:white;font-family:inherit;font-size:.95rem;border:none;cursor:pointer;transition:all .2s;box-shadow:0 3px 10px rgba(21,101,192,.25);}
+.btn:hover{transform:translateY(-2px);box-shadow:0 5px 14px rgba(21,101,192,.35);}
+.btn.sec{background:linear-gradient(135deg,#e3f2fd,#bbdefb);color:#1565c0;}
+.ctrl{display:flex;gap:9px;margin-top:14px;flex-wrap:wrap;align-items:center;}
+.hidden{display:none!important;}
+
+/* Score popup */
+.score-popup{position:fixed;font-size:1.2rem;font-weight:bold;color:#f9a825;pointer-events:none;animation:scorePopup .9s ease forwards;z-index:999;}
+
+/* End */
+#screen-end{text-align:center;}
+.end-anim{font-size:85px;display:inline-block;animation:bounce .8s ease infinite alternate;margin-bottom:6px;}
+.end-title{font-size:1.9rem;color:#1565c0;text-shadow:2px 2px 0 #90caf9;margin-bottom:5px;}
+.final-score{font-size:2.8rem;color:#f9a825;font-weight:bold;margin:8px 0;}
+.rank-badge{display:inline-block;padding:9px 24px;border-radius:28px;font-size:1rem;font-weight:bold;margin:8px 0 18px;}
+.rank-s{background:linear-gradient(135deg,#ffd54f,#ff8f00);color:white;}
+.rank-a{background:linear-gradient(135deg,#66bb6a,#2e7d32);color:white;}
+.rank-b{background:linear-gradient(135deg,#42a5f5,#1565c0);color:white;}
+.rank-c{background:linear-gradient(135deg,#ec407a,#880e4f);color:white;}
+.fireworks{font-size:1.8rem;margin:7px 0;animation:fadeUp .5s ease;}
+
+/* Animations */
+@keyframes bounce{from{transform:translateY(0)}to{transform:translateY(-9px)}}
+@keyframes wobble{0%,100%{transform:rotate(0)}20%{transform:rotate(-4deg)}40%{transform:rotate(4deg)}60%{transform:rotate(-2deg)}80%{transform:rotate(2deg)}}
+@keyframes popIn{from{transform:scale(.82);opacity:0}to{transform:scale(1);opacity:1}}
+@keyframes fadeUp{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:translateY(0)}}
+@keyframes shake{0%,100%{transform:translateX(0)}25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+@keyframes enterL{from{transform:translateX(-70px);opacity:0}to{transform:translateX(0);opacity:1}}
+@keyframes enterR{from{transform:translateX(70px);opacity:0}to{transform:translateX(0);opacity:1}}
+@keyframes floatCloud{from{transform:translateX(-200px)}to{transform:translateX(120vw)}}
+@keyframes scorePopup{0%{opacity:1;transform:translateY(0) scale(1)}100%{opacity:0;transform:translateY(-38px) scale(1.3)}}
+@media(max-width:480px){
+  .match-wrap{flex-direction:column;}
+  .choices3{grid-template-columns:1fr;}
+  .ws-cell{width:28px;height:28px;font-size:.75rem;}
+  .intro-title{font-size:1.45rem;}
+}
+</style>
+</head>
+<body>
+<div class="sky" id="sky"></div>
+<div class="wrap">
+
+<!-- HUD -->
+<div class="hud">
+  <div class="hud-title">🏥 Dr. Kim's Clinic</div>
+  <div class="hud-score">⭐ <span id="score-num">0</span> pts</div>
+  <div class="hud-hearts">
+    <span class="heart" id="h1">❤️</span><span class="heart" id="h2">❤️</span><span class="heart" id="h3">❤️</span>
+  </div>
+</div>
+
+<!-- Stage bar -->
+<div class="stagebar">
+  <div class="spill active" id="pill0" onclick="jumpStage(0)">📚 Words<span class="diff">⭐</span></div>
+  <div class="spill" id="pill1" onclick="jumpStage(1)">🔗 Match<span class="diff">⭐⭐</span></div>
+  <div class="spill" id="pill2" onclick="jumpStage(2)">🩺 Doctor<span class="diff">⭐⭐⭐</span></div>
+  <div class="spill" id="pill3" onclick="jumpStage(3)">✏️ Fill-In<span class="diff">⭐⭐⭐⭐</span></div>
+  <div class="spill" id="pill4" onclick="jumpStage(4)">🔍 Puzzle<span class="diff">⭐⭐⭐⭐⭐</span></div>
+</div>
+
+<!-- ══ INTRO ══ -->
+<div id="scene-intro" class="screen active">
+  <div class="card">
+    <div class="clinic-icon">🏥</div>
+    <div class="intro-title">Dr. Kim's Clinic</div>
+    <p class="intro-sub">오늘 병원에 환자들이 찾아왔어요!<br>여러분이 의사가 되어 도와주세요! 👨‍⚕️</p>
+    <div class="patients-row">
+      <div class="pi-card"><div class="pi-icon">🤕</div><div class="pi-word">headache</div></div>
+      <div class="pi-card"><div class="pi-icon">🌡️</div><div class="pi-word">fever</div></div>
+      <div class="pi-card"><div class="pi-icon">😮‍💨</div><div class="pi-word">cough</div></div>
+      <div class="pi-card"><div class="pi-icon">🩹</div><div class="pi-word">cut</div></div>
+    </div>
+    <div style="text-align:center;"><button class="btn" onclick="startGame()">진료 시작! Let's go! →</button></div>
+  </div>
+</div>
+
+<!-- ══ CUTSCENE ══ -->
+<div id="scene-cut" class="screen">
+  <div class="card">
+    <div class="cut-room">
+      <div id="cut-dialog" style="margin-bottom:10px;"></div>
+      <div class="cut-chars">
+        <div class="char-wrap"><div class="char-body el">👨‍⚕️</div><div class="char-name">Dr. Kim</div></div>
+        <div class="char-wrap"><div class="char-body er" id="cut-r">😊</div><div class="char-name" id="cut-rname">Patient</div></div>
+      </div>
+    </div>
+    <div class="cut-msg" id="cut-msg"></div>
+    <div style="text-align:center;"><button class="btn" onclick="cutNext()">계속하기 →</button></div>
+  </div>
+</div>
+
+<!-- ══ STAGE 0: WORDS ══ -->
+<div id="stage-0" class="screen">
+  <div class="card">
+    <div class="diff-badge">📚 Stage 1 · ⭐ Easy · 단어를 배워요</div>
+    <p style="color:#546e7a;font-size:.82rem;margin-bottom:4px;">그림을 클릭하면 정확한 발음을 들을 수 있어요! 🔊</p>
+    <div class="s1-grid" id="s1-grid"></div>
+    <div style="margin-top:14px;">
+      <p style="font-size:.88rem;color:#1565c0;font-weight:bold;margin-bottom:6px;">💬 Useful Phrases &amp; Doctor's Advice</p>
+      <div id="phr-list"></div>
+    </div>
+    <div class="ctrl"><button class="btn" onclick="playCutscene(1)">다음 단계 →</button></div>
+  </div>
+</div>
+
+<!-- ══ STAGE 1: MATCH ══ -->
+<div id="stage-1" class="screen">
+  <div class="card">
+    <div class="diff-badge">🔗 Stage 2 · ⭐⭐ Easy+ · 그림과 단어 연결</div>
+    <div class="prog-row">
+      <div class="prog-track"><div class="prog-fill" id="m-prog" style="width:0%"></div></div>
+      <span class="prog-lbl" id="m-lbl">0 / 11</span>
+    </div>
+    <div class="match-wrap">
+      <div class="match-col" id="m-icons"></div>
+      <div class="match-col" id="m-words"></div>
+    </div>
+    <div class="feedback" id="m-fb"></div>
+  </div>
+</div>
+
+<!-- ══ STAGE 2: DOCTOR QUIZ ══ -->
+<div id="stage-2" class="screen">
+  <div class="card">
+    <div class="diff-badge">🩺 Stage 3 · ⭐⭐⭐ Medium · 병원 대화</div>
+    <div class="prog-row">
+      <div class="prog-track"><div class="prog-fill" id="s2-prog" style="width:0%"></div></div>
+      <span class="prog-lbl" id="s2-lbl">1 / 12</span>
+    </div>
+    <div class="doc-scene">
+      <div class="doc-av">👨‍⚕️</div>
+      <div class="doc-bub">
+        <div class="doc-qlbl">Dr. Kim says:</div>
+        <div class="doc-qt" id="s2-qt"></div>
+      </div>
+    </div>
+    <div class="scene-strip">
+      <div class="ss-pat" id="s2-icon"></div>
+      <div class="ss-bub"><div class="ss-q">Patient says:</div><div class="ss-text" id="s2-says"></div></div>
+    </div>
+    <div class="choices3" id="s2-choices"></div>
+    <div class="feedback" id="s2-fb"></div>
+    <div class="ctrl hidden" id="s2-next"><button class="btn" onclick="nextS2()">Next →</button></div>
+  </div>
+</div>
+
+<!-- ══ STAGE 3: FILL-IN ══ -->
+<div id="stage-3" class="screen">
+  <div class="card">
+    <div class="diff-badge">✏️ Stage 4 · ⭐⭐⭐⭐ Hard · 빈칸 채우기</div>
+    <div class="prog-row">
+      <div class="prog-track"><div class="prog-fill" id="s3-prog" style="width:0%"></div></div>
+      <span class="prog-lbl" id="s3-lbl">1 / 10</span>
+    </div>
+    <div class="s4-scene">
+      <div class="s4-scenario" id="s3-scenario"></div>
+      <div class="s4-dialogue" id="s3-dialogue"></div>
+    </div>
+    <p style="font-size:.78rem;color:#546e7a;margin-bottom:5px;">💡 힌트 단어를 클릭하면 빈칸에 들어가요:</p>
+    <div class="hint-chips" id="s3-chips"></div>
+    <div class="feedback" id="s3-fb"></div>
+    <div class="ctrl">
+      <button class="btn sec" onclick="clearS3()">🗑️ Clear</button>
+      <button class="btn" onclick="checkS3()">✅ Check!</button>
+    </div>
+  </div>
+</div>
+
+<!-- ══ STAGE 4: WORD SEARCH ══ -->
+<div id="stage-4" class="screen">
+  <div class="card">
+    <div class="diff-badge">🔍 Stage 5 · ⭐⭐⭐⭐⭐ Expert · 단어 찾기 퍼즐</div>
+    <div class="ws-first-help" id="ws-help">
+      첫 번째 글자를 클릭하고, 마지막 글자를 클릭하면 단어가 선택돼요!<br>
+      가로 또는 세로 방향으로 숨겨진 단어를 모두 찾아보세요! 🔎
+    </div>
+    <div class="word-search-wrap">
+      <div class="ws-grid-wrap"><div class="ws-grid" id="ws-grid"></div></div>
+      <div class="ws-wordlist">
+        <h3>🗒️ Find these words:</h3>
+        <div id="ws-list"></div>
+        <div class="ws-status" id="ws-status"></div>
+      </div>
+    </div>
+    <div class="feedback" id="ws-fb"></div>
+  </div>
+</div>
+
+<!-- ══ END ══ -->
+<div id="screen-end" class="screen">
+  <div class="card">
+    <div class="end-anim">🏆</div>
+    <div class="end-title">You're a great doctor! 🩺</div>
+    <p style="color:#546e7a;font-size:.9rem;margin-bottom:6px;">모든 환자를 도와줬어요! All stages complete!</p>
+    <div class="fireworks">🎊 🌈 ⭐ 🎉 🌟</div>
+    <div class="final-score" id="final-score">0 pts</div>
+    <div id="rank-wrap"></div>
+    <p style="color:#78909c;font-size:.85rem;margin-bottom:18px;" id="rank-msg"></p>
+    <button class="btn" onclick="restartAll()">🔄 다시 하기 Play Again!</button>
+  </div>
+</div>
+
+</div><!-- /wrap -->
+
+<script>
+// ═══════════════════════════════════════════════
+//  DATA
+// ═══════════════════════════════════════════════
+const VOCAB = [
+  {en:"headache",    kr:"두통",    icon:"🤕",  pron:"HED-ayk"},
+  {en:"runny nose",  kr:"콧물",    icon:"🤧",  pron:"RUH-nee nohz"},
+  {en:"fever",       kr:"열",      icon:"🌡️",  pron:"FEE-ver"},
+  {en:"toothache",   kr:"치통",    icon:"🦷",  pron:"TOOTH-ayk"},
+  {en:"stomachache", kr:"복통",    icon:"🤢",  pron:"STUH-muk-ayk"},
+  {en:"cold",        kr:"감기",    icon:"🥶",  pron:"kohld"},
+  {en:"backache",    kr:"요통",    icon:"🙍",  pron:"BAK-ayk"},
+  {en:"cough",       kr:"기침",    icon:"😮‍💨", pron:"kawf"},
+  {en:"sore throat", kr:"인후통",  icon:"😣",  pron:"sor throht"},
+  {en:"cut",         kr:"베인 상처",icon:"🩹",  pron:"kuht"},
+  {en:"bug bite",    kr:"벌레 물림",icon:"🦟",  pron:"buhg byt"},
+];
+
+const PHRASES = [
+  {en:"What's wrong?",              kr:"어디가 아파요?",            icon:"❓"},
+  {en:"You should take medicine.",  kr:"약을 먹어야 해요.",          icon:"💊"},
+  {en:"Get some rest.",             kr:"푹 쉬어야 해요.",            icon:"🛌"},
+  {en:"Drink warm water.",          kr:"따뜻한 물을 마셔요.",        icon:"☕"},
+  {en:"Cover your mouth.",          kr:"입을 가려요.",               icon:"🙈"},
+  {en:"Put on a bandage.",          kr:"밴드를 붙여요.",             icon:"🩹"},
+  {en:"Don't scratch it.",          kr:"긁지 마세요.",               icon:"🚫"},
+  {en:"Gargle with warm water.",    kr:"따뜻한 물로 가글해요.",      icon:"🫧"},
+];
+
+// Stage 2 quiz
+const S2_QS = [
+  {doc:"What's wrong?",         patIcon:"🤕",  patSays:"My head hurts a lot!",
+   choices:["I have a headache.","I have a toothache.","I have a cold.","I have a fever."],ans:0},
+  {doc:"What's wrong?",         patIcon:"🌡️",  patSays:"I feel very hot and dizzy!",
+   choices:["I have a cold.","I have a headache.","I have a fever.","I have a stomachache."],ans:2},
+  {doc:"What's wrong?",         patIcon:"😮‍💨", patSays:"I keep coughing and coughing!",
+   choices:["I have a fever.","I have a cough.","I have a headache.","I have a cut."],ans:1},
+  {doc:"What's wrong?",         patIcon:"😣",  patSays:"It hurts when I swallow!",
+   choices:["I have a stomachache.","I have a runny nose.","I have a sore throat.","I have a backache."],ans:2},
+  {doc:"What's wrong?",         patIcon:"🩹",  patSays:"I fell and now it's bleeding!",
+   choices:["I have a bug bite.","I have a cut.","I have a toothache.","I have a fever."],ans:1},
+  {doc:"What's wrong?",         patIcon:"🦟",  patSays:"Something bit me outside! It's so itchy!",
+   choices:["I have a cut.","I have a sore throat.","I have a bug bite.","I have a cough."],ans:2},
+  {doc:"You have a cough. What should you do?",
+   patIcon:"😮‍💨", patSays:"I have a bad cough...",
+   choices:["Cover your mouth.","Go swimming.","Eat ice cream.","Stay up late."],ans:0},
+  {doc:"You have a cut. What should you do?",
+   patIcon:"🩹",  patSays:"My finger is cut!",
+   choices:["Put on a bandage.","Scratch it.","Eat spicy food.","Go running."],ans:0},
+  {doc:"You have a sore throat. What should you do?",
+   patIcon:"😣",  patSays:"My throat hurts so much!",
+   choices:["Eat cold snacks.","Gargle with warm water.","Shout loudly.","Go outside in the cold."],ans:1},
+  {doc:"You have a bug bite. What should you do?",
+   patIcon:"🦟",  patSays:"It's so itchy!",
+   choices:["Scratch it hard.","Drink cold water.","Don't scratch it.","Run outside."],ans:2},
+  {doc:"You have a fever. What should you do?",
+   patIcon:"🌡️",  patSays:"I feel very hot!",
+   choices:["Play in the sun.","Drink warm water and rest.","Eat a lot.","Go swimming."],ans:1},
+  {doc:"Which advice is for a cold?",
+   patIcon:"🥶",  patSays:"I have a cold...",
+   choices:["Put on a bandage.","Don't scratch it.","Get some rest and take medicine.","Gargle with cold water."],ans:2},
+];
+
+// Stage 3 fill-in
+const S3_QS = [
+  {scenario:"🏥 A new patient visits Dr. Kim.",
+   lines:[{who:"👨‍⚕️",text:"Hello! What's _____?",ans:"wrong"},{who:"🤕",text:"I have a _____ .",ans:"headache"}],
+   chips:["wrong","right","headache","fever","cold"],explain:"'What's wrong?' 과 'I have a headache.' 를 기억해요!"},
+  {scenario:"😮‍💨 A coughing patient.",
+   lines:[{who:"😮‍💨",text:"Doctor, I have a bad _____ .",ans:"cough"},{who:"👨‍⚕️",text:"_____ your mouth when you cough!",ans:"Cover"}],
+   chips:["cough","cold","Cover","Open","throat"],explain:"'cough'(기침), 'Cover your mouth.'(입을 가려요)"},
+  {scenario:"🩹 Ouch! A cut!",
+   lines:[{who:"🩹",text:"I have a _____ on my hand!",ans:"cut"},{who:"👨‍⚕️",text:"Put on a _____ right away.",ans:"bandage"}],
+   chips:["cut","bite","bandage","medicine","rest"],explain:"'cut'(베인 상처), 'Put on a bandage.'(밴드를 붙여요)"},
+  {scenario:"🦟 Itchy bug bite!",
+   lines:[{who:"🦟",text:"I have a bug _____ . It's so itchy!",ans:"bite"},{who:"👨‍⚕️",text:"Don't _____ it! Apply some cream.",ans:"scratch"}],
+   chips:["bite","sting","scratch","touch","cream"],explain:"'bug bite'(벌레 물림), 'Don't scratch it.'(긁지 마세요)"},
+  {scenario:"😣 Sore throat trouble.",
+   lines:[{who:"😣",text:"My throat is really _____ .",ans:"sore"},{who:"👨‍⚕️",text:"Gargle with _____ water.",ans:"warm"}],
+   chips:["sore","hurt","warm","cold","hot"],explain:"'sore throat'(인후통), 'Gargle with warm water.'(따뜻한 물로 가글)"},
+  {scenario:"🌡️ High fever!",
+   lines:[{who:"🌡️",text:"I feel hot. I think I have a _____ .",ans:"fever"},{who:"👨‍⚕️",text:"Take medicine and drink _____ water.",ans:"warm"}],
+   chips:["fever","cold","warm","hot","cough"],explain:"'fever'(열), 'drink warm water'(따뜻한 물을 마셔요)"},
+  {scenario:"🥶 Feeling terrible.",
+   lines:[{who:"🥶",text:"I have a cold and a runny _____ .",ans:"nose"},{who:"👨‍⚕️",text:"Get some _____ and take medicine.",ans:"rest"}],
+   chips:["nose","ear","rest","play","sleep"],explain:"'runny nose'(콧물), 'Get some rest.'(푹 쉬어요)"},
+  {scenario:"🤢 Tummy ache!",
+   lines:[{who:"🤢",text:"My stomach _____ after lunch.",ans:"hurts"},{who:"👨‍⚕️",text:"You have a stomachache. _____ warm water.",ans:"Drink"}],
+   chips:["hurts","aches","Drink","Eat","Take"],explain:"'hurts'(아프다), 'Drink warm water.'(따뜻한 물을 마셔요)"},
+  {scenario:"🙍 Back pain at school.",
+   lines:[{who:"🙍",text:"My back hurts. I have a _____ .",ans:"backache"},{who:"👨‍⚕️",text:"You should _____ some rest.",ans:"get"}],
+   chips:["backache","headache","get","take","drink"],explain:"'backache'(요통), 'get some rest'(쉬어요)"},
+  {scenario:"🏆 Final Boss! Fill all blanks!",
+   lines:[{who:"🤕",text:"What's wrong? I have a headache AND a _____ throat.",ans:"sore"},{who:"👨‍⚕️",text:"Take medicine, rest, and _____ with warm water.",ans:"gargle"}],
+   chips:["sore","cold","gargle","drink","cover"],explain:"'sore throat'(인후통), 'gargle'(가글하다) — 마지막 도전 완료!"},
+];
+
+// Word search words (uppercase, no space)
+const WS_WORDS = [
+  {word:"HEADACHE", en:"headache",   kr:"두통",    icon:"🤕"},
+  {word:"FEVER",    en:"fever",      kr:"열",      icon:"🌡️"},
+  {word:"COLD",     en:"cold",       kr:"감기",    icon:"🥶"},
+  {word:"COUGH",    en:"cough",      kr:"기침",    icon:"😮‍💨"},
+  {word:"CUT",      en:"cut",        kr:"베인 상처",icon:"🩹"},
+  {word:"BACKACHE", en:"backache",   kr:"요통",    icon:"🙍"},
+  {word:"THROAT",   en:"throat",     kr:"인후통",  icon:"😣"},
+  {word:"BUGBITE",  en:"bug bite",   kr:"벌레 물림",icon:"🦟"},
+  {word:"SORE",     en:"sore",       kr:"아픈",    icon:"😖"},
+  {word:"FEVER",    en:"fever",      kr:"열",      icon:"🌡️"}, // duplicate removed in render
+];
+// deduplicate
+const WS_UNIQUE = [];
+const _wsSet = new Set();
+for(const w of WS_WORDS){if(!_wsSet.has(w.word)){_wsSet.add(w.word);WS_UNIQUE.push(w);}}
+
+// Cutscenes
+const CUTS = {
+  1:{title:"Stage 2: Match! 🔗",charR:"🤔",rname:"You",
+     dialog:[{who:"👨‍⚕️",txt:"단어를 잘 배웠나요? 이제 그림과 단어를 연결해봐요!"},{who:"🤔",txt:"I'm ready! 준비됐어요!"}],
+     msg:"그림을 클릭하고 알맞은 단어를 연결하세요!",next:1},
+  2:{title:"Stage 3: Doctor's Office! 🩺",charR:"🥶",rname:"Patient",
+     dialog:[{who:"🥶",txt:"Doctor... I don't feel well. 많이 아파요..."},{who:"👨‍⚕️",txt:"Don't worry! 알맞은 대답을 골라봐요!"}],
+     msg:"의사 선생님 질문에 알맞은 대답을 고르세요!",next:2},
+  3:{title:"Stage 4: Fill in the Blanks! ✏️",charR:"😤",rname:"Student",
+     dialog:[{who:"😤",txt:"단어가 기억 안 나요! I forgot the words!"},{who:"👨‍⚕️",txt:"힌트를 보고 빈칸을 채워봐요!"}],
+     msg:"힌트 단어를 클릭해서 빈칸을 채우세요!",next:3},
+  4:{title:"Stage 5: Word Search! 🔍",charR:"🧩",rname:"Explorer",
+     dialog:[{who:"🧩",txt:"숨겨진 단어들을 찾아봐요! Find all the hidden words!"},{who:"👨‍⚕️",txt:"가로, 세로로 숨겨진 단어를 찾아봐요!"}],
+     msg:"첫 글자 → 마지막 글자 순서로 클릭하세요!",next:4},
+};
+
+// ═══════════════════════════════════════════════
+//  SPEECH (improved)
+// ═══════════════════════════════════════════════
+let voices = [];
+function loadVoices(){
+  voices = window.speechSynthesis.getVoices();
+}
+if(window.speechSynthesis){
+  loadVoices();
+  window.speechSynthesis.onvoiceschanged = loadVoices;
+}
+
+// 발음 교정 맵 — TTS에 전달할 텍스트만 바꿈 (화면 표시와 무관)
+const PRON_FIX = {
+  // "warm water" → TTS가 두 단어를 뭉개지 않도록 쉼표로 살짝 분리
+  'Drink warm water.'         : 'Drink,  wawrm  water.',
+  'drink warm water'          : 'drink,  wawrm  water',
+  'Gargle with warm water.'   : 'Gargle  with  wawrm  water.',
+  'gargle with warm water'    : 'gargle  with  wawrm  water',
+  'drink warm water.'         : 'drink,  wawrm  water.',
+  // "sore throat" → TH 발음이 뭉개질 때 대비
+  'sore throat'               : 'soar  throat',
+  'I have a sore throat.'     : 'I have a  soar  throat.',
+  // "cough" 단독 발음 보조
+  'cough'                     : 'cawf',
+};
+
+function fixPron(text){
+  if(PRON_FIX[text]) return PRON_FIX[text];
+  // warm → wawrm, warm water 패턴 보정
+  return text
+    .replace(/\bwarm\b/g, 'wawrm')
+    .replace(/\bwarm water\b/g, 'wawrm  water');
+}
+
+function speak(text){
+  if(!window.speechSynthesis) return;
+  window.speechSynthesis.cancel();
+  const u = new SpeechSynthesisUtterance(fixPron(text));
+  u.lang = 'en-US';
+  u.rate = 0.75;
+  u.pitch = 1.05;
+  // Prefer a natural-sounding local English voice
+  const pref = voices.find(v => /en[-_]US/i.test(v.lang) && /samantha|karen|google us|microsoft|zira|david/i.test(v.name))
+    || voices.find(v => /en[-_]US/i.test(v.lang) && v.localService)
+    || voices.find(v => /en[-_]US/i.test(v.lang))
+    || voices.find(v => /en[-_]GB/i.test(v.lang))
+    || voices.find(v => /^en/i.test(v.lang));
+  if(pref) u.voice = pref;
+  window.speechSynthesis.speak(u);
+}
+
+// ═══════════════════════════════════════════════
+//  STATE
+// ═══════════════════════════════════════════════
+let score=0, hearts=3;
+let mSel={side:null,idx:null,el:null}, mDone=0;
+let s2idx=0, s2answered=false;
+let s3idx=0, s3filled=[];
+let cutTarget=0;
+// word search
+let wsGrid=[], wsPlaced=[], wsFound=new Set();
+let wsFirst=null; // {r,c}
+let wsSelCells=[];
+
+// ═══════════════════════════════════════════════
+//  CLOUDS
+// ═══════════════════════════════════════════════
+(function(){
+  const sky=document.getElementById('sky');
+  for(let i=0;i<5;i++){
+    const c=document.createElement('div');c.className='cloud';
+    const w=80+Math.random()*120,h=w*.4;
+    c.style.cssText=`width:${w}px;height:${h}px;top:${5+Math.random()*25}%;animation-duration:${28+Math.random()*28}s;animation-delay:${-Math.random()*40}s;`;
+    sky.appendChild(c);
+  }
+})();
+
+// ═══════════════════════════════════════════════
+//  UTILS
+// ═══════════════════════════════════════════════
+function shuffle(a){return[...a].sort(()=>Math.random()-.5);}
+
+function addScore(n,el){
+  score+=n;
+  document.getElementById('score-num').textContent=score;
+  const p=document.createElement('div');p.className='score-popup';p.textContent='+'+n+'!';
+  const rect=el?el.getBoundingClientRect():{left:window.innerWidth/2,top:200};
+  p.style.left=rect.left+'px';p.style.top=(rect.top+window.scrollY)+'px';
+  document.body.appendChild(p);setTimeout(()=>p.remove(),900);
+}
+
+function loseHeart(){
+  if(hearts<=0)return;hearts--;
+  document.getElementById('h'+( hearts+1 )).classList.add('lost');
+}
+
+function showScreen(id){
+  document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
+  const el=document.getElementById(id);if(el)el.classList.add('active');
+  window.scrollTo(0,0);
+}
+
+function setPill(n){
+  document.querySelectorAll('.spill').forEach((p,i)=>p.classList.toggle('active',i===n));
+}
+
+function jumpStage(n){
+  if(n===0){showScreen('stage-0');setPill(0);}
+  else if(n===1){initMatch();showScreen('stage-1');setPill(1);}
+  else if(n===2){initS2();showScreen('stage-2');setPill(2);}
+  else if(n===3){initS3();showScreen('stage-3');setPill(3);}
+  else if(n===4){initWS();showScreen('stage-4');setPill(4);}
+}
+
+// ═══════════════════════════════════════════════
+//  CUTSCENE
+// ═══════════════════════════════════════════════
+function playCutscene(to){
+  const c=CUTS[to];cutTarget=c.next;
+  document.getElementById('cut-r').textContent=c.charR;
+  document.getElementById('cut-r').className='char-body er';
+  document.getElementById('cut-rname').textContent=c.rname;
+  const db=document.getElementById('cut-dialog');
+  db.innerHTML=`<div class="cut-title">${c.title}</div><div class="cut-stars">${'⭐'.repeat(to)}</div>`;
+  c.dialog.forEach(l=>{
+    const b=document.createElement('div');
+    b.className='cut-bub'+(l.who!=='👨‍⚕️'?' r':'');
+    b.textContent=l.who+' '+l.txt;db.appendChild(b);
+  });
+  document.getElementById('cut-msg').textContent=c.msg;
+  showScreen('scene-cut');
+}
+function cutNext(){jumpStage(cutTarget);}
+
+// ═══════════════════════════════════════════════
+//  START
+// ═══════════════════════════════════════════════
+function startGame(){showScreen('stage-0');setPill(0);}
+
+// ═══════════════════════════════════════════════
+//  STAGE 0: VOCAB
+// ═══════════════════════════════════════════════
+(function buildVocab(){
+  const grid=document.getElementById('s1-grid');
+  VOCAB.forEach(v=>{
+    const c=document.createElement('div');c.className='s1-card';
+    c.innerHTML=`<div class="ci">${v.icon}</div><div class="cen">${v.en}</div><div class="ckr">${v.kr}</div><div class="cpron">/${v.pron}/</div>`;
+    c.onclick=()=>{
+      speak(v.en);
+      c.classList.add('speaking');
+      setTimeout(()=>c.classList.remove('speaking'),700);
+    };
+    grid.appendChild(c);
+  });
+  const pl=document.getElementById('phr-list');
+  PHRASES.forEach(p=>{
+    const row=document.createElement('div');row.className='phr-row';
+    row.innerHTML=`<span class="phr-icon">${p.icon}</span>
+      <div><div class="phr-en">${p.en}</div><div class="phr-kr">${p.kr}</div></div>
+      <button class="listen-btn" onclick="event.stopPropagation();speak('${p.en.replace(/'/g,"\\'")}')">🔊 Listen</button>`;
+    row.onclick=()=>speak(p.en);
+    pl.appendChild(row);
+  });
+})();
+
+// ═══════════════════════════════════════════════
+//  STAGE 1: MATCH
+// ═══════════════════════════════════════════════
+function initMatch(){
+  mDone=0;mSel={side:null,idx:null,el:null};
+  const ic=document.getElementById('m-icons'),wd=document.getElementById('m-words');
+  ic.innerHTML='';wd.innerHTML='';
+  shuffle(VOCAB.map((_,i)=>i)).forEach(vi=>{
+    const el=document.createElement('div');el.className='mitem';
+    el.innerHTML=`<span style="font-size:1.7rem">${VOCAB[vi].icon}</span>`;
+    el.dataset.v=vi;el.onclick=()=>handleM('icon',vi,el);
+    ic.appendChild(el);
+  });
+  shuffle(VOCAB.map((_,i)=>i)).forEach(vi=>{
+    const el=document.createElement('div');el.className='mitem';
+    el.innerHTML=`<span style="font-size:.85rem;font-weight:bold">${VOCAB[vi].en}</span>`;
+    el.dataset.v=vi;el.onclick=()=>handleM('word',vi,el);
+    wd.appendChild(el);
+  });
+  document.getElementById('m-prog').style.width='0%';
+  document.getElementById('m-lbl').textContent=`0 / ${VOCAB.length}`;
+  document.getElementById('m-fb').className='feedback';
+}
+
+function handleM(side,vi,el){
+  if(el.classList.contains('matched'))return;
+  if(mSel.side===null){
+    if(mSel.el)mSel.el.classList.remove('sel');
+    mSel={side,idx:vi,el};el.classList.add('sel');speak(VOCAB[vi].en);
+  } else {
+    if(mSel.side===side){mSel.el.classList.remove('sel');mSel={side,idx:vi,el};el.classList.add('sel');speak(VOCAB[vi].en);return;}
+    if(mSel.idx===vi){
+      mSel.el.classList.remove('sel');mSel.el.classList.add('matched');el.classList.add('matched');
+      mDone++;addScore(10,el);speak('Correct! '+VOCAB[vi].en);
+      const pct=Math.round(mDone/VOCAB.length*100);
+      document.getElementById('m-prog').style.width=pct+'%';
+      document.getElementById('m-lbl').textContent=`${mDone} / ${VOCAB.length}`;
+      if(mDone===VOCAB.length){
+        const fb=document.getElementById('m-fb');
+        fb.textContent='🎉 All matched! Perfect! 모두 연결했어요!';
+        fb.className='feedback show ok';
+        setTimeout(()=>playCutscene(2),1600);
+      }
+    } else {
+      mSel.el.classList.remove('sel');
+      [mSel.el,el].forEach(e=>{e.classList.add('wflash');setTimeout(()=>e.classList.remove('wflash'),400);});
+      loseHeart();
+    }
+    mSel={side:null,idx:null,el:null};
+  }
+}
+
+// ═══════════════════════════════════════════════
+//  STAGE 2: DOCTOR QUIZ
+// ═══════════════════════════════════════════════
+function initS2(){s2idx=0;s2answered=false;loadS2();}
+
+function loadS2(){
+  if(s2idx>=S2_QS.length){
+    const fb=document.getElementById('s2-fb');
+    fb.textContent='🎉 Doctor quiz done! 의사 퀴즈 완료!';
+    fb.className='feedback show ok';
+    document.getElementById('s2-next').classList.add('hidden');
+    setTimeout(()=>playCutscene(3),1600);return;
+  }
+  const q=S2_QS[s2idx];s2answered=false;
+  const pct=Math.round(s2idx/S2_QS.length*100);
+  document.getElementById('s2-prog').style.width=pct+'%';
+  document.getElementById('s2-lbl').textContent=`${s2idx+1} / ${S2_QS.length}`;
+  document.getElementById('s2-qt').textContent=q.doc;
+  document.getElementById('s2-icon').textContent=q.patIcon;
+  document.getElementById('s2-says').textContent=q.patSays;
+  document.getElementById('s2-fb').className='feedback';
+  document.getElementById('s2-next').classList.add('hidden');
+  const box=document.getElementById('s2-choices');box.innerHTML='';
+  shuffle(q.choices.map((c,i)=>({c,i}))).forEach(({c,i})=>{
+    const b=document.createElement('button');b.className='qbtn';b.textContent=c;
+    b.onclick=()=>answerS2(i===q.ans,b,box,c,q);box.appendChild(b);
+  });
+  speak(q.doc);
+}
+
+function answerS2(ok,btn,box,text,q){
+  if(s2answered)return;s2answered=true;
+  Array.from(box.children).forEach(b=>b.disabled=true);
+  const fb=document.getElementById('s2-fb');
+  if(ok){
+    btn.classList.add('correct');
+    fb.textContent='✅ Correct! 정답! +15 pts 🎉';
+    fb.className='feedback show ok';
+    addScore(15,btn);speak(text);
+  } else {
+    btn.classList.add('wrong');
+    Array.from(box.children).forEach(b=>{if(b.textContent===q.choices[q.ans])b.classList.add('correct');});
+    fb.textContent='❌ Try again! 정답: '+q.choices[q.ans];
+    fb.className='feedback show bad';
+    loseHeart();speak('Try again!');
+  }
+  document.getElementById('s2-next').classList.remove('hidden');
+}
+function nextS2(){s2idx++;loadS2();}
+
+// ═══════════════════════════════════════════════
+//  STAGE 3: FILL-IN
+// ═══════════════════════════════════════════════
+function initS3(){s3idx=0;loadS3();}
+
+function loadS3(){
+  if(s3idx>=S3_QS.length){playCutscene(4);return;}
+  const q=S3_QS[s3idx];
+  s3filled=q.lines.map(()=>'');
+  const pct=Math.round(s3idx/S3_QS.length*100);
+  document.getElementById('s3-prog').style.width=pct+'%';
+  document.getElementById('s3-lbl').textContent=`${s3idx+1} / ${S3_QS.length}`;
+  document.getElementById('s3-scenario').textContent=q.scenario;
+  document.getElementById('s3-fb').className='feedback';
+  renderS3();
+  const chips=document.getElementById('s3-chips');chips.innerHTML='';
+  shuffle(q.chips).forEach(w=>{
+    const ch=document.createElement('button');ch.className='hchip';ch.textContent=w;
+    ch.onclick=()=>fillChip(w,ch);chips.appendChild(ch);
+  });
+}
+
+function renderS3(){
+  const q=S3_QS[s3idx];
+  const box=document.getElementById('s3-dialogue');box.innerHTML='';
+  q.lines.forEach((line,li)=>{
+    const row=document.createElement('div');row.className='dl-line';
+    const filled=s3filled[li]||'';
+    const bub=document.createElement('div');bub.className='dl-bub';
+    bub.innerHTML=line.text.replace('_____',
+      `<span id="bl${li}" class="blank-span">${filled||'&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;'}</span>`);
+    row.innerHTML=`<span style="font-size:1.5rem;flex-shrink:0">${line.who}</span>`;
+    row.appendChild(bub);box.appendChild(row);
+  });
+}
+
+function fillChip(word,chip){
+  if(chip.classList.contains('used'))return;
+  for(let i=0;i<s3filled.length;i++){
+    if(!s3filled[i]){s3filled[i]=word;chip.classList.add('used');renderS3();return;}
+  }
+}
+
+function clearS3(){
+  s3filled=S3_QS[s3idx].lines.map(()=>'');
+  document.querySelectorAll('.hchip').forEach(c=>c.classList.remove('used'));
+  renderS3();document.getElementById('s3-fb').className='feedback';
+}
+
+function checkS3(){
+  const q=S3_QS[s3idx];
+  const fb=document.getElementById('s3-fb');
+  const allOk=q.lines.every((l,i)=>s3filled[i]===l.ans);
+  q.lines.forEach((l,i)=>{
+    const sp=document.getElementById('bl'+i);if(!sp)return;
+    sp.classList.remove('correct-bl','wrong-bl');
+    sp.classList.add(s3filled[i]===l.ans?'correct-bl':'wrong-bl');
+  });
+  if(allOk){
+    fb.innerHTML='🎉 Perfect! 완벽해요! +20 pts<br><small style="color:#388e3c">'+q.explain+'</small>';
+    fb.className='feedback show ok';addScore(20);
+    speak(q.lines.map(l=>l.text.replace('_____',l.ans)).join(' '));
+    setTimeout(()=>{s3idx++;loadS3();},2000);
+  } else {
+    fb.innerHTML='❌ 틀렸어요! 정답: '+q.lines.map(l=>l.ans).join(' / ');
+    fb.className='feedback show bad';loseHeart();
+  }
+}
+
+// ═══════════════════════════════════════════════
+//  STAGE 4: WORD SEARCH
+// ═══════════════════════════════════════════════
+const GRID_SIZE=12;
+
+function generateWS(){
+  const grid=Array.from({length:GRID_SIZE},()=>Array(GRID_SIZE).fill(''));
+  const placed=[];
+  const toPlace=WS_UNIQUE.map(w=>w.word);
+
+  for(const word of toPlace){
+    let ok=false;
+    for(let attempt=0;attempt<200&&!ok;attempt++){
+      const dir=Math.random()<.5?'H':'V';
+      const maxR=dir==='H'?GRID_SIZE-1:GRID_SIZE-word.length;
+      const maxC=dir==='H'?GRID_SIZE-word.length:GRID_SIZE-1;
+      const r=Math.floor(Math.random()*(maxR+1));
+      const c=Math.floor(Math.random()*(maxC+1));
+      let fits=true;
+      for(let i=0;i<word.length;i++){
+        const tr=dir==='H'?r:r+i,tc=dir==='H'?c+i:c;
+        if(grid[tr][tc]!==''&&grid[tr][tc]!==word[i]){fits=false;break;}
+      }
+      if(fits){
+        for(let i=0;i<word.length;i++){
+          const tr=dir==='H'?r:r+i,tc=dir==='H'?c+i:c;
+          grid[tr][tc]=word[i];
+        }
+        placed.push({word,r,c,dir});ok=true;
+      }
+    }
+  }
+  const abc='ABCDEFGHIJKLMNOPQRSTUVWXYZ';
+  for(let r=0;r<GRID_SIZE;r++)
+    for(let c=0;c<GRID_SIZE;c++)
+      if(grid[r][c]==='') grid[r][c]=abc[Math.floor(Math.random()*abc.length)];
+  return{grid,placed};
+}
+
+function initWS(){
+  const {grid,placed}=generateWS();
+  wsGrid=grid;wsPlaced=placed;wsFound=new Set();
+  wsFirst=null;wsSelCells=[];
+
+  // Build grid DOM
+  const gEl=document.getElementById('ws-grid');gEl.innerHTML='';
+  gEl.style.gridTemplateColumns=`repeat(${GRID_SIZE},1fr)`;
+  for(let r=0;r<GRID_SIZE;r++){
+    for(let c=0;c<GRID_SIZE;c++){
+      const cell=document.createElement('div');cell.className='ws-cell';
+      cell.textContent=grid[r][c];cell.dataset.r=r;cell.dataset.c=c;
+      cell.addEventListener('click',()=>wsClick(r,c,cell));
+      gEl.appendChild(cell);
+    }
+  }
+
+  // Build word list
+  const list=document.getElementById('ws-list');list.innerHTML='';
+  WS_UNIQUE.forEach(w=>{
+    const item=document.createElement('div');item.className='ws-word-item';item.id='ww-'+w.word;
+    item.innerHTML=`<span class="wi-icon">${w.icon}</span><div><div class="wi-en">${w.en}</div><div class="wi-kr">${w.kr}</div></div>`;
+    list.appendChild(item);
+  });
+
+  document.getElementById('ws-fb').className='feedback';
+  document.getElementById('ws-status').textContent=`0 / ${WS_UNIQUE.length} found`;
+}
+
+function wsCell(r,c){return document.querySelector(`.ws-cell[data-r="${r}"][data-c="${c}"]`);}
+
+function wsClick(r,c,cell){
+  if(cell.classList.contains('found'))return;
+
+  if(!wsFirst){
+    // First click
+    wsFirst={r,c};
+    wsSelCells=[cell];
+    cell.classList.add('selecting');
+    speak(wsGrid[r][c]);
+  } else {
+    // Second click — validate line
+    const {r:r0,c:c0}=wsFirst;
+    // Must be same row or same column
+    const isH=r0===r&&c0!==c;
+    const isV=c0===c&&r0!==r;
+    if(!isH&&!isV&&!(r0===r&&c0===c)){
+      // Not in line — reset
+      wsResetSel();wsFirst={r,c};wsSelCells=[cell];cell.classList.add('selecting');return;
+    }
+    if(r0===r&&c0===c){wsResetSel();return;} // same cell
+
+    // Collect cells from first to second
+    const cells=[];
+    if(isH){
+      const step=c>c0?1:-1;
+      for(let cc=c0;cc!==c+step;cc+=step)cells.push({r:r0,c:cc});
+    } else {
+      const step=r>r0?1:-1;
+      for(let rr=r0;rr!==r+step;rr+=step)cells.push({r:rr,c:c0});
+    }
+    const selected=cells.map(p=>wsGrid[p.r][p.c]).join('');
+
+    // Check against words (forward and backward)
+    const rev=selected.split('').reverse().join('');
+    let matchWord=null;
+    for(const w of WS_UNIQUE){
+      if(!wsFound.has(w.word)&&(w.word===selected||w.word===rev)){matchWord=w;break;}
+    }
+
+    wsResetSel();
+
+    if(matchWord){
+      wsFound.add(matchWord.word);
+      cells.forEach(p=>wsCell(p.r,p.c).classList.add('found'));
+      document.getElementById('ww-'+matchWord.word).classList.add('found');
+      addScore(25);speak('Great! '+matchWord.en);
+      document.getElementById('ws-status').textContent=`${wsFound.size} / ${WS_UNIQUE.length} found`;
+      document.getElementById('ws-fb').className='feedback';
+      if(wsFound.size===WS_UNIQUE.length){
+        const fb=document.getElementById('ws-fb');
+        fb.textContent='🎉 All words found! 모든 단어를 찾았어요! +50 pts 🏆';
+        fb.className='feedback show ok';
+        addScore(50);
+        setTimeout(()=>showEnd(),2000);
+      }
+    } else {
+      cells.forEach(p=>{
+        const ce=wsCell(p.r,p.c);
+        ce.classList.add('wrong-sel');setTimeout(()=>ce.classList.remove('wrong-sel'),400);
+      });
+      speak('Try again!');loseHeart();
+    }
+  }
+}
+
+function wsResetSel(){
+  wsSelCells.forEach(c=>c.classList.remove('selecting'));
+  wsSelCells=[];wsFirst=null;
+}
+
+// ═══════════════════════════════════════════════
+//  END
+// ═══════════════════════════════════════════════
+function showEnd(){
+  document.getElementById('final-score').textContent=score+' pts';
+  let rank,cls,msg;
+  if(score>=300){rank='🏆 S Rank Perfect Doctor!';cls='rank-s';msg='완벽한 의사! You healed everyone! 🌟';}
+  else if(score>=200){rank='🥇 A Rank Great Doctor!';cls='rank-a';msg='훌륭해요! Almost perfect! 👏';}
+  else if(score>=120){rank='🥈 B Rank Good Doctor!';cls='rank-b';msg='잘했어요! Good job! 😊';}
+  else{rank='🥉 C Rank Keep Trying!';cls='rank-c';msg='더 연습해봐요! Practice more! 💪';}
+  document.getElementById('rank-wrap').innerHTML=`<div class="rank-badge ${cls}">${rank}</div>`;
+  document.getElementById('rank-msg').textContent=msg;
+  showScreen('screen-end');speak('Congratulations! You finished the game!');
+}
+
+function restartAll(){
+  score=0;hearts=3;
+  document.getElementById('score-num').textContent='0';
+  [1,2,3].forEach(i=>document.getElementById('h'+i).classList.remove('lost'));
+  showScreen('scene-intro');setPill(0);
+}
+</script>
+</body>
+</html>
